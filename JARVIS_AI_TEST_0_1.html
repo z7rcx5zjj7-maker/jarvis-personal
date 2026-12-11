@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>J.A.R.V.I.S. — Primo cervello AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 10%,#123b62,#040a13 68%);color:#eaf7ff;font:16px -apple-system,BlinkMacSystemFont,sans-serif;padding:18px}
+main{max-width:760px;margin:5vh auto;border:1px solid #2878a8;border-radius:22px;padding:22px;background:#071525ee;box-shadow:0 0 34px #087cb344}
+h1{font-size:22px;letter-spacing:2px;color:#8ce5ff;margin:0 0 8px}p{line-height:1.5;color:#c5d9e8}
+#status{padding:14px;border:1px solid #326080;border-radius:13px;background:#102941;margin:18px 0;font-weight:650}
+#progress{height:9px;background:#152b3e;border-radius:9px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:#26c6f5;transition:width .2s}
+button{border:0;border-radius:12px;padding:13px 17px;background:#087eae;color:white;font-size:15px;font-weight:700;margin:5px 5px 5px 0}
+button:disabled{opacity:.45}textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid #326080;background:#061426;color:white;padding:13px;font:16px inherit;margin-top:12px}
+#chat{white-space:pre-wrap;line-height:1.5;min-height:100px;max-height:42vh;overflow:auto;background:#06111e;border:1px solid #1d4564;border-radius:13px;padding:14px;margin:16px 0}
+small{color:#91a9c5} .warn{font-size:13px;color:#a9c5d9}
+</style></head>
+<body><main>
+<h1>J.A.R.V.I.S. / CORE AI 0.1</h1>
+<p>Primo test del modello AI direttamente nell'iPad. Il modello scelto è piccolo, per verificare stabilità e compatibilità prima di provare qualcosa di più potente.</p>
+<div id="status">WebGPU rilevata. Pronto a inizializzare il modello.</div>
+<div id="progress"><div id="bar"></div></div>
+<small id="progressText">Modello: Qwen2.5 0.5B Instruct — versione compatta.</small>
+<div><button id="load">CARICA IL CERVELLO AI</button></div>
+<div id="chat">JARVIS: In attesa del caricamento del modello.</div>
+<textarea id="prompt" placeholder="Scrivi un messaggio a JARVIS..." disabled></textarea>
+<div><button id="send" disabled>INVIA</button><button id="stop" disabled>INTERROMPI VOCE</button></div>
+<p class="warn">Il primo caricamento richiede Internet e può richiedere un po' di tempo. Il modello usa la GPU e memoria dell'iPad. Dopo il caricamento, i messaggi vengono elaborati localmente nel browser. Questa pagina è un test separato: non modifica JARVIS 1.7.</p>
+<script type="module">
+const MODEL_ID="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+const statusEl=document.getElementById("status"),bar=document.getElementById("bar"),progressText=document.getElementById("progressText"),chat=document.getElementById("chat"),promptEl=document.getElementById("prompt"),loadBtn=document.getElementById("load"),sendBtn=document.getElementById("send"),stopBtn=document.getElementById("stop");
+let engine=null,history=[{role:"system",content:"Sei JARVIS, un assistente personale in lingua italiana. Rispondi in italiano, in modo chiaro, educato e conciso. Non fingere di poter controllare dispositivi o servizi esterni."}];
+function log(s){chat.textContent+="\n\n"+s;chat.scrollTop=chat.scrollHeight}
+loadBtn.onclick=async()=>{
+ loadBtn.disabled=true;statusEl.textContent="Caricamento della libreria AI…";
+ try{
+  const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
+  statusEl.textContent="Download e inizializzazione del modello…";
+  engine=await CreateMLCEngine(MODEL_ID,{initProgressCallback:(p)=>{
+   const pct=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));
+   bar.style.width=pct+"%";progressText.textContent=p.text||("Caricamento: "+pct+"%");
+   statusEl.textContent=p.text||"Preparazione del cervello AI…";
+  }});
+  statusEl.textContent="CERVELLO AI PRONTO";
+  progressText.textContent="Modello caricato. Puoi parlare con JARVIS scrivendo qui sotto.";
+  promptEl.disabled=false;sendBtn.disabled=false;promptEl.focus();
+  log("JARVIS: Cervello AI inizializzato. Sono pronto.");
+ }catch(e){
+  statusEl.textContent="CARICAMENTO NON RIUSCITO";
+  progressText.textContent=(e&&e.message)?e.message:String(e);
+  loadBtn.disabled=false;
+ }
+};
+async function send(){
+ const text=promptEl.value.trim();if(!text||!engine)return;
+ promptEl.value="";sendBtn.disabled=true;history.push({role:"user",content:text});log("TU: "+text);statusEl.textContent="JARVIS sta elaborando…";
+ try{
+  const result=await engine.chat.completions.create({messages:history,temperature:.7,max_tokens:220});
+  const answer=result.choices?.[0]?.message?.content||"Non sono riuscito a generare una risposta.";
+  history.push({role:"assistant",content:answer});log("JARVIS: "+answer);
+  if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.lang="it-IT";u.rate=.9;speechSynthesis.speak(u);}
+  statusEl.textContent="CERVELLO AI ATTIVO";
+ }catch(e){statusEl.textContent="ERRORE NELLA RISPOSTA";log("SISTEMA: "+(e.message||String(e)));history.pop();}
+ sendBtn.disabled=false;promptEl.focus();
+}
+sendBtn.onclick=send;promptEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+stopBtn.onclick=()=>{if("speechSynthesis" in window)speechSynthesis.cancel();};
+</script></main></body></html>
