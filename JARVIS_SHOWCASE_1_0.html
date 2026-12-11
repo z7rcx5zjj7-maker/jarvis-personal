@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<title>J.A.R.V.I.S. — Showcase 1.0</title>
+<style>
+:root{--cyan:#69e4ff;--blue:#138fc7;--muted:#91a9bc;--panel:rgba(7,22,37,.88)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% -15%,#174b70 0%,#091827 38%,#030811 78%);color:#eaf7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;color:#8daec5;font-size:10px;letter-spacing:1.6px;padding:4px 3px}
+.pill{border:1px solid #34718e;border-radius:20px;padding:6px 10px;color:#8ceaff;background:#09253a}
+header{text-align:center;padding:17px 8px 13px}
+h1{font-size:clamp(27px,8vw,42px);letter-spacing:6px;color:#a4edff;text-shadow:0 0 20px #19b8ff70;margin:0}
+.subtitle{font-size:10px;letter-spacing:3px;color:#8ab7d0;margin-top:8px}
+.reactor{width:148px;height:148px;margin:17px auto 15px;position:relative;display:grid;place-items:center}
+.ring{position:absolute;border-radius:50%;border:1px solid #39caff;inset:2px;box-shadow:0 0 24px #00aaff42,inset 0 0 20px #00aaff22;animation:rotate 14s linear infinite}
+.ring.two{inset:13px;border-style:dashed;border-color:#207da8;animation-direction:reverse;animation-duration:19s}
+.ring.three{inset:28px;border-color:#65e8ff80;animation-duration:9s}
+.reactor:before{content:"";position:absolute;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#d8fbff 0%,#4bd9ff 17%,#0a6d9c 48%,#052239 72%);box-shadow:0 0 28px #35d7ff,0 0 65px #058bc880;animation:pulse 2.4s ease-in-out infinite}
+.reactor span{z-index:2;font-weight:800;font-size:15px;letter-spacing:2px;color:#e8fbff;text-shadow:0 0 12px #00bfff}
+@keyframes rotate{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.13);filter:brightness(1.35)}}
+.panel{background:var(--panel);border:1px solid #245675;border-radius:18px;padding:15px;margin:11px 0;box-shadow:0 12px 35px #0005;backdrop-filter:blur(12px)}
+.status{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.8px;color:#9beaff;font-weight:750}
+.dot{width:8px;height:8px;border-radius:50%;background:#56e6a3;box-shadow:0 0 12px #56e6a3}
+#feed{height:245px;overflow:auto;background:#030c16;border:1px solid #1c4963;border-radius:13px;padding:12px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.line{margin:0 0 11px}.who{font-size:10px;letter-spacing:1.5px;color:#67dfff;font-weight:800;margin-bottom:3px}.message{color:#e3f3fb}
+textarea{width:100%;min-height:58px;resize:vertical;border-radius:12px;border:1px solid #326080;background:#04111f;color:white;padding:13px;font:16px -apple-system,sans-serif;margin-top:10px}
+button{border:1px solid #37bde9;border-radius:12px;background:linear-gradient(135deg,#087eae,#075078);color:white;min-height:45px;padding:10px 12px;font-size:12px;font-weight:800;letter-spacing:.5px;touch-action:manipulation}
+button.alt{background:#10283b;border-color:#2b5872}button:active{transform:scale(.98)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.quick button{min-height:34px;padding:7px 10px;border-radius:20px;font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#071a2a;border:1px solid #1b4964;border-radius:12px;padding:11px 8px;text-align:center}.tile b{display:block;color:#a5ecff;font-size:17px}.tile small{font-size:9px;letter-spacing:1px;color:#89a9bd}
+h2{font-size:12px;letter-spacing:1.5px;color:#91e7ff;margin:0 0 10px}
+.note{font-size:11px;color:#91a9bc;line-height:1.5}
+footer{text-align:center;color:#65849a;font-size:10px;padding:13px}
+@media(min-width:600px){#feed{height:300px}.reactor{width:165px;height:165px}}
+</style></head>
+<body><main>
+<div class="top"><span>PERSONAL SYSTEM INTERFACE</span><span class="pill">SHOWCASE 1.0</span></div>
+<header><h1>J.A.R.V.I.S.</h1><div class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="reactor"><i class="ring"></i><i class="ring two"></i><i class="ring three"></i><span>ONLINE</span></div>
+</header>
+<section class="panel">
+<div class="status"><i class="dot"></i><span id="state">SISTEMA DIMOSTRATIVO ATTIVO</span></div>
+<p class="note">Interfaccia interattiva · Comandi vocali · Risposte dimostrative · Ottimizzato per iPhone</p>
+</section>
+<section class="panel">
+<h2>CONSOLE DI COMANDO</h2>
+<div id="feed" aria-live="polite">
+<div class="line"><div class="who">J.A.R.V.I.S.</div><div class="message">Buonasera. Sistema dimostrativo avviato. Sono pronto a ricevere i tuoi comandi.</div></div>
+</div>
+<textarea id="input" placeholder="Scrivi un comando..."></textarea>
+<div class="actions"><button id="send">ESEGUI COMANDO</button><button class="alt" id="mic">🎙 ATTIVA MICROFONO</button><button class="alt" id="speak">LEGGI RISPOSTA</button><button class="alt" id="clear">RESET CONSOLE</button></div>
+<div class="quick">
+<button class="alt" data-cmd="Che tempo fa oggi?">METEO DEMO</button>
+<button class="alt" data-cmd="Mostra il mio programma di oggi">AGENDA DEMO</button>
+<button class="alt" data-cmd="Fai un riepilogo del sistema">DIAGNOSTICA</button>
+<button class="alt" data-cmd="Raccontami una curiosità scientifica">CURIOSITÀ</button>
+</div>
+</section>
+<section class="panel">
+<h2>DIAGNOSTICA SISTEMA</h2>
+<div class="grid">
+<div class="tile"><b id="clock">--:--</b><small>ORA LOCALE</small></div>
+<div class="tile"><b>100%</b><small>INTERFACCIA</small></div>
+<div class="tile"><b>DEMO</b><small>MODALITÀ AI</small></div>
+</div>
+<p class="note" style="margin-bottom:0">Nota: questa è una demo interattiva con risposte preimpostate, non è ancora collegata a un modello AI online e non legge meteo, calendario o dati personali reali.</p>
+</section>
+<footer>J.A.R.V.I.S. · PROJECT SHOWCASE · BUILD 1.0</footer>
+</main>
+<script>
+const feed=document.getElementById('feed'),input=document.getElementById('input');let last='Buonasera. Sistema dimostrativo avviato. Sono pronto a ricevere i tuoi comandi.';
+function add(who,msg){const wrap=document.createElement('div');wrap.className='line';const w=document.createElement('div');w.className='who';w.textContent=who;const m=document.createElement('div');m.className='message';m.textContent=msg;wrap.append(w,m);feed.append(wrap);feed.scrollTop=feed.scrollHeight;if(who==='J.A.R.V.I.S.')last=msg}
+function reply(q){const s=q.toLowerCase();if(s.includes('diagnostica')||s.includes('sistema'))return 'Diagnostica completata. Interfaccia: operativa. Console: operativa. Sintesi vocale: '+('speechSynthesis'in window?'disponibile':'non supportata')+'. Connessione AI remota: non configurata. Modalità: dimostrazione.';if(s.includes('meteo')||s.includes('tempo'))return 'Modalità meteo dimostrativa. Non ho ancora accesso a un servizio meteo in tempo reale, quindi non invento previsioni.';if(s.includes('programma')||s.includes('agenda'))return 'Agenda dimostrativa. Il collegamento al calendario personale non è ancora attivo. Posso però aiutarti a organizzare una lista di impegni qui nella console.';if(s.includes('curiosità')||s.includes('scientific'))return 'Curiosità: un giorno su Venere dura più di un suo anno. Il pianeta impiega più tempo a ruotare su se stesso che a completare un giro intorno al Sole.';if(s.includes('ciao')||s.includes('buonasera')||s.includes('buongiorno'))return 'Salve. Sistemi principali della demo attivi. Cosa desideri provare?';if(s.includes('chi sei'))return 'Sono J.A.R.V.I.S., un prototipo di assistente personale digitale. Questa build mostra l’interfaccia, i comandi e la sintesi vocale; il modello AI online è ancora da integrare.';return 'Comando ricevuto: “'+q+'”. La console dimostrativa è attiva. Il collegamento a un modello AI completo verrà integrato in una versione successiva.'}
+function run(q){q=q.trim();if(!q)return;add('UTENTE',q);document.getElementById('state').textContent='ELABORAZIONE COMANDO…';setTimeout(()=>{add('J.A.R.V.I.S.',reply(q));document.getElementById('state').textContent='SISTEMA DIMOSTRATIVO ATTIVO'},350)}
+document.getElementById('send').onclick=()=>{run(input.value);input.value=''};input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').click()}});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>run(b.dataset.cmd));
+document.getElementById('clear').onclick=()=>{feed.textContent='';last='Console azzerata. Sistema pronto.';add('J.A.R.V.I.S.',last)};
+document.getElementById('speak').onclick=()=>{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last);u.lang='it-IT';u.rate=.95;speechSynthesis.speak(u)}};
+document.getElementById('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('SISTEMA','Riconoscimento vocale non disponibile in questo browser. Puoi usare la tastiera.');return}const r=new SR();r.lang='it-IT';r.onstart=()=>document.getElementById('state').textContent='ASCOLTO IN CORSO…';r.onresult=e=>{input.value=e.results[0][0].transcript;run(input.value);input.value=''};r.onerror=()=>document.getElementById('state').textContent='MICROFONO NON DISPONIBILE';r.onend=()=>document.getElementById('state').textContent='SISTEMA DIMOSTRATIVO ATTIVO';r.start()};
+function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFormat('it-IT',{hour:'2-digit',minute:'2-digit'}).format(new Date())}tick();setInterval(tick,10000);
+</script></body></html>
