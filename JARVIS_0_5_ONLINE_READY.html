@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050d18">
+<title>J.A.R.V.I.S. 0.5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#123b5b,#071321 48%,#030811);color:#eaf7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+main{max-width:700px;margin:auto}header{text-align:center;padding:12px 8px 18px}h1{font-size:clamp(23px,6vw,31px);letter-spacing:4px;color:#8ce5ff;margin:0}.sub{font-size:10px;letter-spacing:2px;color:#83aeca;margin-top:7px}
+.core{width:88px;height:88px;border:1px solid #35c9ff;border-radius:50%;margin:17px auto 10px;display:grid;place-items:center;box-shadow:0 0 22px #00aaff66,inset 0 0 18px #00aaff33;position:relative}.core:before,.core:after{content:"";position:absolute;border:1px solid #1b83b9;border-radius:50%;inset:8px;animation:spin 8s linear infinite}.core:after{inset:17px;border-style:dashed;animation-direction:reverse;animation-duration:12s}.core span{font-size:29px;color:#a8edff;text-shadow:0 0 15px #00bfff}@keyframes spin{to{transform:rotate(360deg)}}
+.panel{background:#071726ed;border:1px solid #205477;border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 8px 24px #0005}
+.statusline{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:#a8eaff}.dot{width:9px;height:9px;border-radius:50%;background:#e5b34c;box-shadow:0 0 10px #e5b34c}
+#chat{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;min-height:180px;max-height:42dvh;overflow-y:auto;background:#030d18;border:1px solid #1b4562;border-radius:13px;padding:13px;font-size:14px}
+textarea{display:block;width:100%;min-height:75px;max-height:150px;resize:vertical;border-radius:12px;border:1px solid #326080;background:#04111f;color:white;padding:13px;font:16px -apple-system,BlinkMacSystemFont,sans-serif;margin-top:10px}
+button{width:100%;min-height:48px;border:1px solid #31b9ed;border-radius:13px;padding:12px;background:linear-gradient(135deg,#087eae,#075078);color:white;font-size:14px;font-weight:750;margin-top:9px}
+button.secondary{background:#10283b;border-color:#28516b}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{margin:0}
+.hint{font-size:12px;line-height:1.5;color:#9bb6c9}.warn{border-left:3px solid #e6b95b;padding-left:10px}
+footer{text-align:center;color:#66869d;font-size:11px;padding:12px}
+</style></head>
+<body><main>
+<header><h1>J.A.R.V.I.S.</h1><div class="sub">PERSONAL AI SYSTEM · BUILD 0.5</div><div class="core"><span>J</span></div></header>
+<section class="panel">
+<div class="statusline"><span class="dot"></span><span id="status">CERVELLO ONLINE NON COLLEGATO</span></div>
+<p class="hint">Questa build è predisposta per un server AI sicuro. Il collegamento non è ancora attivo: non fingerà di avere un'intelligenza online.</p>
+</section>
+<section class="panel">
+<div id="chat" aria-live="polite">JARVIS: Ciao. Questa è la nuova interfaccia. Il cervello online sarà attivato quando sarà disponibile un server autorizzato.</div>
+<textarea id="message" placeholder="Scrivi un messaggio..."></textarea>
+<div class="actions" style="margin-top:9px"><button id="send">INVIA</button><button id="voice" class="secondary">LEGGI ULTIMA RISPOSTA</button><button id="clear" class="secondary">NUOVA CHAT</button><button id="stop" class="secondary">STOP VOCE</button></div>
+</section>
+<section class="panel">
+<strong style="font-size:13px;color:#a8eaff">STATO DEL PROGETTO</strong>
+<p class="hint">Interfaccia iPhone: pronta.<br>Connessione Internet: gestita automaticamente da iOS (Wi‑Fi o rete cellulare).<br>Server AI: da configurare.<br>Memoria tra dispositivi: non attiva.</p>
+<p class="hint warn">Per attivare un vero modello online serve un backend protetto e un servizio AI che consenta l'utilizzo secondo i propri requisiti. Le chiavi segrete non vanno mai inserite in questa pagina pubblica.</p>
+</section>
+<footer>J.A.R.V.I.S. · Prototipo online-ready · 0.5</footer>
+</main>
+<script>
+const chat=document.getElementById('chat'),field=document.getElementById('message');let last='';
+function add(t){chat.textContent+='\n\n'+t;chat.scrollTop=chat.scrollHeight}
+document.getElementById('send').onclick=()=>{const v=field.value.trim();if(!v)return;add('TU: '+v);field.value='';add('JARVIS: Il server AI non è ancora collegato. Non voglio inventare una risposta: appena il backend sicuro sarà configurato potrò inoltrare qui le tue richieste.');last='Il server AI non è ancora collegato. Appena il backend sicuro sarà configurato potrò rispondere.'};
+field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').click()}});
+document.getElementById('clear').onclick=()=>{chat.textContent='JARVIS: Nuova conversazione.';last=''};
+document.getElementById('stop').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
+document.getElementById('voice').onclick=()=>{if(last&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(last);u.lang='it-IT';speechSynthesis.speak(u)}};
+</script></body></html>
