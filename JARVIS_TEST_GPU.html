@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS — Test compatibilità AI</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,#123b62,#050b16 65%);color:#eaf7ff;font:16px -apple-system,BlinkMacSystemFont,sans-serif;display:grid;place-items:center;padding:22px}
+main{width:min(100%,560px);border:1px solid #2878a8;border-radius:22px;padding:24px;background:#071525eF;box-shadow:0 0 35px #087cb344}
+h1{font-size:23px;letter-spacing:2px;margin:0 0 8px;color:#8ce5ff}
+p{line-height:1.55;color:#c5d9e8}
+#status{margin:22px 0;padding:16px;border-radius:14px;background:#102941;border:1px solid #326080;font-weight:650}
+small{color:#8eabc1}button{border:0;border-radius:12px;padding:13px 18px;background:#087eae;color:white;font-size:16px;font-weight:700}
+ul{padding-left:20px;line-height:1.7}
+</style>
+</head>
+<body><main>
+<h1>J.A.R.V.I.S. / DIAGNOSTICA</h1>
+<p>Controllo preliminare della GPU per capire se Safari può provare a eseguire un modello AI direttamente sull'iPad.</p>
+<div id="status" role="status">Pronto per il test.</div>
+<button id="run">ESEGUI TEST</button>
+<p id="detail"><small>Questo controllo non scarica modelli e non invia messaggi o dati personali.</small></p>
+<ul>
+<li>Verifica la presenza di WebGPU.</li>
+<li>Prova a richiedere un adattatore grafico.</li>
+<li>Non modifica JARVIS 1.7.</li>
+</ul>
+<script>
+const statusBox=document.getElementById('status');
+const detail=document.getElementById('detail');
+document.getElementById('run').addEventListener('click',async()=>{
+ statusBox.textContent='Controllo in corso…';
+ detail.textContent='Sto verificando il supporto grafico di Safari.';
+ try{
+  if(!('gpu' in navigator)){
+   statusBox.textContent='WEBGPU NON DISPONIBILE';
+   detail.textContent='Safari non espone WebGPU a questa pagina. Non scaricare il modello: prima dovremo valutare un’altra soluzione.';
+   return;
+  }
+  const adapter=await navigator.gpu.requestAdapter();
+  if(!adapter){
+   statusBox.textContent='GPU NON RILEVATA';
+   detail.textContent='WebGPU esiste, ma Safari non ha restituito un adattatore grafico utilizzabile. Non scaricare il modello.';
+   return;
+  }
+  let info='Adattatore grafico rilevato.';
+  try{
+   const i=adapter.info;
+   const parts=[i.vendor,i.architecture,i.device].filter(Boolean);
+   if(parts.length) info+=' Informazioni disponibili: '+parts.join(' / ')+'.';
+  }catch(e){}
+  statusBox.textContent='WEBGPU DISPONIBILE';
+  detail.textContent=info+' È un buon primo segnale, ma non garantisce ancora che il modello AI riesca a caricarsi.';
+ }catch(err){
+  statusBox.textContent='TEST NON RIUSCITO';
+  detail.textContent='Safari ha restituito un errore durante il controllo. Codice: '+(err&&err.name?err.name:'errore generico')+'.';
+ }
+});
+</script></main></body></html>
