@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030912">
+<title>J.A.R.V.I.S. — Cinematic HUD 1.1</title>
+<style>
+:root{color-scheme:dark;--cyan:#83eaff;--blue:#1698ca;--muted:#7799ad;--line:#1d4055;--panel:rgba(7,20,33,.82)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030912;color:#e9faff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 35%,#102d43 0,#071522 37%,#02070d 78%);padding:clamp(12px,2.4vw,30px);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.app{max-width:1120px;margin:auto}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1b3c50;padding:0 4px 13px}
+.brand{font-size:18px;letter-spacing:.28em;font-weight:600}.brand span{color:var(--cyan)}
+.micro{font-size:9px;letter-spacing:.2em;color:#7096aa}.live{display:flex;align-items:center;gap:7px;color:#8cebd1;font-size:10px;letter-spacing:.15em}.dot{width:6px;height:6px;border-radius:50%;background:#69e8bc;box-shadow:0 0 10px #69e8bc}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:22px;align-items:stretch}
+.main{min-width:0}.hero{min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:26px 8px 18px;overflow:hidden}.hero:before,.hero:after{content:'';position:absolute;inset:5% 0;background:repeating-linear-gradient(0deg,transparent 0 34px,#42cfff0a 35px,#42cfff0a 36px);pointer-events:none}.hero:after{inset:10% 4%;border:1px solid #45c8ef22;clip-path:polygon(8% 0,92% 0,100% 14%,100% 86%,92% 100%,8% 100%,0 86%,0 14%)}
+.reactor{position:relative;width:min(59vw,390px);min-width:235px;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 25px #168fc855)}
+.reactor:before{content:"";position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#39cfff22,transparent 68%);filter:blur(16px)}
+.ring{position:absolute;inset:0;border:1px solid #7beaff99;border-radius:50%;box-shadow:inset 0 0 25px #168fc522,0 0 22px #168fc533;background:repeating-conic-gradient(from 0deg,#6deaff00 0deg 7deg,#6deaff55 7.3deg 7.7deg,#6deaff00 8deg 15deg);mask:radial-gradient(circle,transparent 0 62%,#000 63%)}
+.ring:before,.ring:after{content:"";position:absolute;inset:13px;border:1px solid #62d7ff70;border-radius:50%}.ring:after{inset:29px;border-color:#c3f7ff66}
+.ring.b{inset:20px;border-style:dashed;border-color:#57c9ef9c;animation:spin 34s linear infinite reverse}.ring.d{inset:-13px;border:1px dashed #7beaff66;animation:spin 52s linear infinite}.ring.e{inset:52px;border:1px dotted #b9f4ff99;animation:spin 24s linear infinite reverse}
+.ring.c{inset:43px;border-color:#a9f4ff99;animation:pulse 3s ease-in-out infinite}
+.core{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 35%,#fff 0 5%,#baf7ff 13%,#4acbec 34%,#0875a5 60%,#041b2b 100%);box-shadow:0 0 22px #9bf0ff,0 0 65px #168fcaaa,inset 0 0 22px #e6fcff;animation:breathe 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.045);opacity:.65}}@keyframes breathe{50%{transform:scale(.94);filter:brightness(1.25)}}
+.hero h1{font-size:clamp(24px,4vw,38px);font-weight:400;letter-spacing:.22em;margin:19px 0 0}.hero .tag{font-size:10px;letter-spacing:.22em;color:#7da9bf;margin:9px 0 0}
+.state{display:inline-flex;align-items:center;gap:8px;border:1px solid #28546b;background:#081b2a;border-radius:30px;padding:10px 16px;margin-top:20px;color:#a8eaff;font-size:10px;letter-spacing:.14em}
+.panel{border:1px solid #1d4055;background:var(--panel);border-radius:20px;padding:18px;backdrop-filter:blur(18px);box-shadow:0 14px 45px #0005}
+.side{display:flex;flex-direction:column;gap:13px;padding-top:24px}
+.panel h2{font-size:10px;letter-spacing:.2em;color:#8dddf4;font-weight:600;margin:0 0 14px}
+.metric{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #183448;font-size:12px;color:#a9c5d5}.metric strong{font-weight:500;color:#e5faff}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid #34708d;border-radius:13px;background:linear-gradient(135deg,#0d5e80,#092c43);color:#eafaff;padding:12px 10px;min-height:45px;font-size:10px;letter-spacing:.1em;font-weight:650;cursor:pointer}
+button.secondary{background:#091a29;border-color:#25475d;color:#b9d8e7}
+.chat{margin-top:5px}.messages{min-height:100px;max-height:23vh;overflow:auto;white-space:pre-wrap;line-height:1.55;color:#d9edf7;font-size:13px}.composer{display:flex;gap:8px;margin-top:12px}
+input{min-width:0;flex:1;background:#04111d;border:1px solid #2b5066;border-radius:13px;padding:14px;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:var(--cyan)}.send{min-width:75px}
+.footer{font-size:9px;line-height:1.6;color:#648398;text-align:center;margin:15px 4px 0}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:12px}.hero{min-height:365px}.reactor{width:min(62vw,285px)}.side{padding-top:0;display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}.messages{max-height:22vh}}
+@media(max-width:430px){body{padding:10px}.hero{min-height:330px}.side{grid-template-columns:1fr}.side .panel:first-child{grid-column:auto}.brand{font-size:15px}.micro{font-size:8px}}
+</style>
+</head>
+<body><div class="app">
+<header><div><div class="brand">J.A.R.V.I.S<span>.</span></div><div class="micro">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="live"><i class="dot"></i> SYSTEM STANDBY</div></header>
+<div class="layout">
+<section class="main">
+<div class="hero">
+<div class="reactor" aria-hidden="true"><div class="ring"></div><div class="ring b"></div><div class="ring c"></div><div class="ring d"></div><div class="ring e"></div><div class="core"></div></div>
+<h1>J.A.R.V.I.S.</h1><div class="tag">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="state"><i class="dot"></i> SISTEMA ONLINE · IN ATTESA DI COMANDO</div><div class="micro" style="margin-top:16px">HOLOGRAPHIC INTERFACE / REACTOR CORE / 01</div>
+</div>
+<div class="panel chat"><h2>CONVERSAZIONE</h2><div class="messages" id="messages">JARVIS: Interfaccia Reactor pronta. Il collegamento al cervello AI verrà attivato nella fase server.</div><div class="composer"><input id="msg" placeholder="Parla con J.A.R.V.I.S.…"><button class="send" id="send">INVIA</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap"><span id="memoryStatus" style="font-size:10px;color:#83cfe6;letter-spacing:.08em">MEMORIA LOCALE · ATTIVA</span><button class="secondary" id="clearMemory" style="min-height:34px;padding:8px 12px;font-size:9px">CANCELLA CRONOLOGIA</button></div></div>
+</section>
+<aside class="side">
+<div class="panel"><h2>DIAGNOSTICA DI SISTEMA</h2><div class="metric"><span>Stato sistema</span><strong>In attesa</strong></div><div class="metric"><span>Connessione AI</span><strong>Da configurare</strong></div><div class="metric"><span>Memoria</span><strong>Non collegata</strong></div><div class="metric"><span>Modalità</span><strong>Reactor</strong></div></div>
+<div class="panel"><h2>MODULI OPERATIVI</h2><div class="quick"><button class="secondary" data-text="Apri la mia agenda">AGENDA</button><button class="secondary" data-text="Aiutami a organizzare la giornata">ORGANIZZAZIONE</button><button class="secondary" data-text="Aiutami a studiare">STUDIO</button><button class="secondary" data-text="Mostrami le mie attività">ATTIVITÀ</button></div></div>
+<div class="panel"><h2>INTERFACCIA VOCALE</h2><div class="metric"><span>Input vocale</span><strong>Prossima fase</strong></div><div class="metric"><span>Risposta vocale</span><strong>Prossima fase</strong></div><button class="secondary" style="width:100%;margin-top:8px" id="voice">MICROFONO · NON ATTIVO</button></div>
+</aside>
+</div>
+<div class="footer">CINEMATIC HUD 1.2 · MEMORIA LOCALE · MEMORIA LOCALE NEL BROWSER · CERVELLO AI ONLINE NON ANCORA COLLEGATO</div>
+</div>
+<script>
+const input=document.getElementById('msg'),messages=document.getElementById('messages');
+const memoryStatus=document.getElementById('memoryStatus');
+const STORAGE_KEY='jarvis_reactor_local_history_v1';
+let history=[];
+try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){history=JSON.parse(saved);if(!Array.isArray(history))history=[];}}catch(e){history=[];}
+function render(){messages.textContent=history.length?history.map(m=>(m.role==='user'?'TU: ':'JARVIS: ')+m.text).join('\\n\\n'):'JARVIS: Memoria locale pronta. Scrivi un messaggio per iniziare.';messages.scrollTop=messages.scrollHeight;}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(history));memoryStatus.textContent='MEMORIA LOCALE · '+history.length+' MESSAGGI SALVATI';}catch(e){memoryStatus.textContent='MEMORIA LOCALE · SPAZIO NON DISPONIBILE';}}
+function send(text){const t=(text||input.value).trim();if(!t)return;history.push({role:'user',text:t});history.push({role:'assistant',text:'Questa è ancora una prova dell’interfaccia: il cervello AI online non è collegato. Il tuo messaggio è stato salvato nella memoria locale di questo browser.'});persist();render();input.value='';}
+render();persist();
+document.getElementById('send').addEventListener('click',()=>send());
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.querySelectorAll('[data-text]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.text)));
+document.getElementById('voice').addEventListener('click',()=>{history.push({role:'assistant',text:'Il microfono verrà attivato dopo il collegamento del sistema vocale.'});persist();render();});
+document.getElementById('clearMemory').addEventListener('click',()=>{if(confirm('Vuoi cancellare la cronologia salvata su questo dispositivo?')){history=[];try{localStorage.removeItem(STORAGE_KEY);}catch(e){}render();persist();}});
+</script>
+</body></html>
