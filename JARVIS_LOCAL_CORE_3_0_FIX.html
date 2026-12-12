@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030912">
+<title>J.A.R.V.I.S. — Local Core 3.0</title>
+<style>
+:root{color-scheme:dark;--cyan:#83eaff;--blue:#1698ca;--muted:#7799ad;--line:#1d4055;--panel:rgba(7,20,33,.82)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030912;color:#e9faff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 35%,#102d43 0,#071522 37%,#02070d 78%);padding:clamp(12px,2.4vw,30px);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.app{max-width:1120px;margin:auto}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1b3c50;padding:0 4px 13px}
+.brand{font-size:18px;letter-spacing:.28em;font-weight:600}.brand span{color:var(--cyan)}
+.micro{font-size:9px;letter-spacing:.2em;color:#7096aa}.live{display:flex;align-items:center;gap:7px;color:#8cebd1;font-size:10px;letter-spacing:.15em}.dot{width:6px;height:6px;border-radius:50%;background:#69e8bc;box-shadow:0 0 10px #69e8bc}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:22px;align-items:stretch}
+.main{min-width:0}.hero{min-height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:26px 8px 18px;overflow:hidden}.hero:before,.hero:after{content:'';position:absolute;inset:5% 0;background:repeating-linear-gradient(0deg,transparent 0 34px,#42cfff0a 35px,#42cfff0a 36px);pointer-events:none}.hero:after{inset:10% 4%;border:1px solid #45c8ef22;clip-path:polygon(8% 0,92% 0,100% 14%,100% 86%,92% 100%,8% 100%,0 86%,0 14%)}
+.reactor{position:relative;width:min(59vw,390px);min-width:235px;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 25px #168fc855)}
+.reactor:before{content:"";position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#39cfff22,transparent 68%);filter:blur(16px)}
+.ring{position:absolute;inset:0;border:1px solid #7beaff99;border-radius:50%;box-shadow:inset 0 0 25px #168fc522,0 0 22px #168fc533;background:repeating-conic-gradient(from 0deg,#6deaff00 0deg 7deg,#6deaff55 7.3deg 7.7deg,#6deaff00 8deg 15deg);mask:radial-gradient(circle,transparent 0 62%,#000 63%)}
+.ring:before,.ring:after{content:"";position:absolute;inset:13px;border:1px solid #62d7ff70;border-radius:50%}.ring:after{inset:29px;border-color:#c3f7ff66}
+.ring.b{inset:20px;border-style:dashed;border-color:#57c9ef9c;animation:spin 34s linear infinite reverse}.ring.d{inset:-13px;border:1px dashed #7beaff66;animation:spin 52s linear infinite}.ring.e{inset:52px;border:1px dotted #b9f4ff99;animation:spin 24s linear infinite reverse}
+.ring.c{inset:43px;border-color:#a9f4ff99;animation:pulse 3s ease-in-out infinite}
+.core{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 35%,#fff 0 5%,#baf7ff 13%,#4acbec 34%,#0875a5 60%,#041b2b 100%);box-shadow:0 0 22px #9bf0ff,0 0 65px #168fcaaa,inset 0 0 22px #e6fcff;animation:breathe 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.045);opacity:.65}}@keyframes breathe{50%{transform:scale(.94);filter:brightness(1.25)}}
+.hero h1{font-size:clamp(24px,4vw,38px);font-weight:400;letter-spacing:.22em;margin:19px 0 0}.hero .tag{font-size:10px;letter-spacing:.22em;color:#7da9bf;margin:9px 0 0}
+.state{display:inline-flex;align-items:center;gap:8px;border:1px solid #28546b;background:#081b2a;border-radius:30px;padding:10px 16px;margin-top:20px;color:#a8eaff;font-size:10px;letter-spacing:.14em}
+.panel{border:1px solid #1d4055;background:var(--panel);border-radius:20px;padding:18px;backdrop-filter:blur(18px);box-shadow:0 14px 45px #0005}
+.side{display:flex;flex-direction:column;gap:13px;padding-top:24px}
+.panel h2{font-size:10px;letter-spacing:.2em;color:#8dddf4;font-weight:600;margin:0 0 14px}
+.metric{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #183448;font-size:12px;color:#a9c5d5}.metric strong{font-weight:500;color:#e5faff}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid #34708d;border-radius:13px;background:linear-gradient(135deg,#0d5e80,#092c43);color:#eafaff;padding:12px 10px;min-height:45px;font-size:10px;letter-spacing:.1em;font-weight:650;cursor:pointer}
+button.secondary{background:#091a29;border-color:#25475d;color:#b9d8e7}
+.chat{margin-top:5px}.messages{min-height:100px;max-height:23vh;overflow:auto;white-space:pre-wrap;line-height:1.55;color:#d9edf7;font-size:13px}.composer{display:flex;gap:8px;margin-top:12px}
+input{min-width:0;flex:1;background:#04111d;border:1px solid #2b5066;border-radius:13px;padding:14px;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:var(--cyan)}.send{min-width:75px}
+.footer{font-size:9px;line-height:1.6;color:#648398;text-align:center;margin:15px 4px 0}
+@media(max-width:760px){.layout{grid-template-columns:1fr;gap:12px}.hero{min-height:365px}.reactor{width:min(62vw,285px)}.side{padding-top:0;display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}.messages{max-height:22vh}}
+@media(max-width:430px){body{padding:10px}.hero{min-height:330px}.side{grid-template-columns:1fr}.side .panel:first-child{grid-column:auto}.brand{font-size:15px}.micro{font-size:8px}}
+
+.fact{border:1px solid #24475d;background:#071827;border-radius:11px;padding:10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.fact small{display:block;color:#78cde5;font-size:9px;letter-spacing:.1em;margin-bottom:4px}
+.fact p{margin:0;color:#d7eaf4;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.fact button{min-height:30px;padding:6px 9px;font-size:9px;flex:none}
+@media(max-width:430px){#factText{grid-column:1/-1}#factCategory{grid-column:1/-1}}
+
+button:disabled,input:disabled{opacity:.48;cursor:not-allowed}
+#messages{max-height:34vh;min-height:125px;overflow:auto}
+@media(max-width:760px){#messages{max-height:30vh}}
+</style>
+</head>
+<body><div class="app">
+<header><div><div class="brand">J.A.R.V.I.S<span>.</span></div><div class="micro">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="live"><i class="dot"></i> LOCAL CORE 3.0</div></header>
+<div class="layout">
+<section class="main">
+<div class="hero">
+<div class="reactor" aria-hidden="true"><div class="ring"></div><div class="ring b"></div><div class="ring c"></div><div class="ring d"></div><div class="ring e"></div><div class="core"></div></div>
+<h1>J.A.R.V.I.S.</h1><div class="tag">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="state"><i class="dot"></i> LOCAL-FIRST · NESSUNA API</div><div class="micro" style="margin-top:16px">HOLOGRAPHIC INTERFACE / REACTOR CORE / 01</div>
+</div>
+<div class="panel chat">
+<h2>CONVERSAZIONE</h2>
+<div id="brainStatus" style="font-size:10px;letter-spacing:.12em;color:#8cebd1;margin-bottom:8px">CERVELLO NON ANCORA CARICATO</div>
+<div class="composer" style="margin-top:0">
+<button id="startBrain" style="flex:1">AVVIA J.A.R.V.I.S.</button>
+<button class="secondary" id="stopBrain" style="min-width:72px">STOP</button>
+</div>
+<div style="height:5px;background:#102638;border-radius:8px;overflow:hidden;margin:10px 0"><div id="progressBar" style="height:100%;width:0;background:#65dfff;transition:width .25s"></div></div>
+<div id="brainDetail" style="font-size:10px;color:#7899ad;line-height:1.45;margin-bottom:10px">Il modello principale verrà caricato sul dispositivo. Se l'iPad non riesce a gestirlo, il sistema proverà automaticamente la versione leggera.</div>
+<div class="messages" id="messages">JARVIS: Sistema pronto. Premi AVVIA J.A.R.V.I.S. per caricare il cervello locale.</div>
+<div class="composer"><input id="msg" placeholder="Prima avvia il cervello…" disabled><button class="send" id="send" disabled>INVIA</button></div>
+<div class="quick" style="margin-top:8px"><button class="secondary" id="voiceInput">PARLA AL MICROFONO</button><button class="secondary" id="speakReply">ASCOLTA RISPOSTA</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap"><span id="memoryStatus" style="font-size:10px;color:#83cfe6;letter-spacing:.08em">MEMORIA LOCALE · ATTIVA</span><button class="secondary" id="clearMemory" style="min-height:34px;padding:8px 12px;font-size:9px">CANCELLA CRONOLOGIA</button></div>
+</div>
+
+<div class="panel" style="margin-top:14px">
+<h2>MEMORIA PERSONALE</h2>
+<p style="font-size:11px;color:#8fb0c2;line-height:1.5;margin:0 0 12px">Aggiungi informazioni che J.A.R.V.I.S. dovrà poter ritrovare. Per ora restano salvate solo su questo browser.</p>
+<div style="display:grid;grid-template-columns:1fr 150px;gap:8px">
+<input id="factText" placeholder="Scrivi un ricordo da salvare…" aria-label="Nuovo ricordo">
+<select id="factCategory" style="background:#04111d;color:#eafaff;border:1px solid #2b5066;border-radius:13px;padding:10px;font-size:13px">
+<option value="Preferenze">Preferenze</option><option value="Progetti">Progetti</option><option value="Informazioni">Informazioni</option><option value="Obiettivi">Obiettivi</option>
+</select>
+</div>
+<div class="quick" style="margin-top:8px"><button id="saveFact">SALVA RICORDO</button><button class="secondary" id="exportMemory">ESPORTA MEMORIA</button></div>
+<div id="factList" style="margin-top:12px;display:grid;gap:8px"></div>
+</div>
+</section>
+<aside class="side">
+<div class="panel"><h2>DIAGNOSTICA DI SISTEMA</h2><div class="metric"><span>Stato sistema</span><strong>In attesa</strong></div><div class="metric"><span>Connessione AI</span><strong id="diagAI">Locale · inattiva</strong></div><div class="metric"><span>Memoria</span><strong>Locale · attiva</strong></div><div class="metric"><span>Modalità</span><strong>Offline dopo il download</strong></div></div>
+<div class="panel"><h2>MODULI OPERATIVI</h2><div class="quick"><button class="secondary" data-text="Apri la mia agenda">AGENDA</button><button class="secondary" data-text="Aiutami a organizzare la giornata">ORGANIZZAZIONE</button><button class="secondary" data-text="Aiutami a studiare">STUDIO</button><button class="secondary" data-text="Mostrami le mie attività">ATTIVITÀ</button></div></div>
+<div class="panel"><h2>INTERFACCIA VOCALE</h2><div class="metric"><span>Input vocale</span><strong>Browser, se supportato</strong></div><div class="metric"><span>Risposta vocale</span><strong>Voce italiana</strong></div><div class="metric"><span>Modello</span><strong id="diagModel">In attesa</strong></div></div>
+</aside>
+</div>
+<div class="footer">J.A.R.V.I.S. LOCAL CORE 3.0 · MEMORIA LOCALE · MODELLO AI SUL DISPOSITIVO · NESSUNA API</div>
+</div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const input=$('msg'),messages=$('messages'),status=$('brainStatus'),detail=$('brainDetail');
+const startBtn=$('startBrain'),sendBtn=$('send'),progress=$('progressBar');
+const HISTORY_KEY='jarvis_reactor_local_history_v1';
+const FACTS_KEY='jarvis_reactor_personal_facts_v1';
+const MODELS=[
+ {id:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',label:'Qwen 2.5 · 1.5B'},
+ {id:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',label:'Qwen 2.5 · 0.5B'}
+];
+let history=[],facts=[],engine=null,modelIndex=0,loading=false,busy=false,stopRequested=false,lastReply='';
+try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(history))history=[];}catch{history=[];}
+try{facts=JSON.parse(localStorage.getItem(FACTS_KEY)||'[]');if(!Array.isArray(facts))facts=[];}catch{facts=[];}
+
+function saveHistory(){
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-100)));$('memoryStatus').textContent='MEMORIA LOCALE · '+history.length+' MESSAGGI';}
+ catch{$('memoryStatus').textContent='MEMORIA LOCALE · SPAZIO ESAURITO';}
+}
+function saveFacts(){try{localStorage.setItem(FACTS_KEY,JSON.stringify(facts));}catch{alert('Spazio locale non disponibile.');}}
+function renderChat(){
+ messages.textContent=history.length?history.slice(-30).map(m=>(m.role==='user'?'TU: ':'JARVIS: ')+m.text).join('\\n\\n'):'JARVIS: Memoria pronta. Avvia il cervello per iniziare.';
+ messages.scrollTop=messages.scrollHeight;
+ const a=[...history].reverse().find(x=>x.role==='assistant');if(a)lastReply=a.text;
+}
+function setStatus(a,b){status.textContent=a;if(b)detail.textContent=b;}
+function systemPrompt(){
+ const memories=facts.slice(0,40).map(x=>'- '+(x.category||'Informazioni')+': '+x.text).join('\\n');
+ return `Sei J.A.R.V.I.S., un assistente personale che gira localmente sul dispositivo. Parla in italiano naturale, educato e concreto. Non fingere accesso a Internet, app, email, calendario o sensori. Non inventare informazioni, ricordi o azioni. Se non sai qualcosa, dillo chiaramente. Per calcoli semplici mostra i passaggi e controlla il risultato. Per lo studio usa spiegazioni semplici, brevi ed esempi. Rispondi alla domanda senza divagare. Fai una sola domanda di chiarimento se serve.
+
+MEMORIA PERSONALE DELL'UTENTE:
+${memories||'(nessun ricordo personale salvato)'}
+
+La cronologia recente della conversazione viene fornita separatamente.`;
+}
+function renderFacts(){
+ const list=$('factList');list.replaceChildren();
+ if(!facts.length){const p=document.createElement('p');p.textContent='Nessun ricordo personale salvato.';p.style.cssText='font-size:11px;color:#7899ad;margin:4px 0';list.append(p);return;}
+ facts.forEach((f,i)=>{
+  const card=document.createElement('div');card.className='fact';
+  const content=document.createElement('div'),cat=document.createElement('small'),body=document.createElement('p');
+  cat.textContent=f.category||'Informazioni';body.textContent=f.text;content.append(cat,body);
+  const del=document.createElement('button');del.className='secondary';del.textContent='ELIMINA';
+  del.addEventListener('click',()=>{facts.splice(i,1);saveFacts();renderFacts();});
+  card.append(content,del);list.append(card);
+ });
+}
+async function createEngine(index){
+ const {CreateMLCEngine}=await import('https://esm.run/@mlc-ai/web-llm');
+ const model=MODELS[index];
+ const eng=await CreateMLCEngine(model.id,{
+  initProgressCallback:p=>{
+   const n=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));
+   progress.style.width=n+'%';
+   setStatus('CARICAMENTO '+model.label.toUpperCase(),(p.text||'Preparazione modello…')+' · '+n+'%');
+  }
+ });
+ return eng;
+}
+async function startBrain(){
+ if(loading||engine)return;
+ loading=true;stopRequested=false;startBtn.disabled=true;startBtn.textContent='CARICAMENTO…';
+ if(!('gpu' in navigator)){
+  setStatus('WEBGPU NON DISPONIBILE','Questo browser non espone WebGPU. Aggiorna iPadOS/Safari; non è possibile avviare il modello locale qui.');
+  startBtn.disabled=false;startBtn.textContent='RIPROVA';loading=false;return;
+ }
+ try{
+  modelIndex=0;
+  try{
+   setStatus('AVVIO CERVELLO PRINCIPALE','Provo il modello più capace compatibile con la memoria disponibile.');
+   engine=await createEngine(0);
+  }catch(primaryError){
+   if(stopRequested)throw primaryError;
+   setStatus('ATTIVO MODELLO DI RISERVA','Il modello principale non è partito. Passaggio automatico al modello leggero.');
+   progress.style.width='0%';modelIndex=1;engine=await createEngine(1);
+  }
+  if(stopRequested)throw new Error('Avvio interrotto.');
+  const chosen=MODELS[modelIndex];
+  $('diagAI').textContent='Locale · attiva';$('diagModel').textContent=chosen.label;
+  setStatus('J.A.R.V.I.S. PRONTO',chosen.label+' caricato sul dispositivo. Dopo il download può funzionare senza Internet.');
+  startBtn.textContent='CERVELLO ATTIVO';
+  input.disabled=false;sendBtn.disabled=false;input.placeholder='Parla con J.A.R.V.I.S.…';
+  if(!history.length){history.push({role:'assistant',text:'Cervello locale attivo. Sono pronto: dimmi pure.'});saveHistory();renderChat();}
+ }catch(e){
+  engine=null;startBtn.disabled=false;startBtn.textContent='RIPROVA AVVIO';
+  $('diagAI').textContent='Locale · non disponibile';
+  setStatus('AVVIO NON RIUSCITO',e?.message||'Il dispositivo o il browser non è riuscito a caricare il modello.');
+ }finally{loading=false;}
+}
+async function recoverAfterDisposed(){
+ engine=null;input.disabled=true;sendBtn.disabled=true;
+ if(modelIndex===0){
+  setStatus('RIPRISTINO AUTOMATICO','Safari ha interrotto il motore principale. Provo una sola volta il modello leggero, senza chiederti di rifare tutto.');
+  progress.style.width='0%';
+  try{
+   modelIndex=1;engine=await createEngine(1);
+   $('diagModel').textContent=MODELS[1].label+' · riserva';
+   $('diagAI').textContent='Locale · attiva';
+   setStatus('J.A.R.V.I.S. RIPRISTINATO',MODELS[1].label+' attivo. Riprova il tuo messaggio.');
+   input.disabled=false;sendBtn.disabled=false;return true;
+  }catch(e){setStatus('MOTORE NON STABILE',e?.message||'Il browser ha interrotto anche il modello di riserva.');}
+ }
+ startBtn.disabled=false;startBtn.textContent='RIAVVIA CERVELLO';
+ $('diagAI').textContent='Locale · da riavviare';
+ return false;
+}
+async function sendMessage(value){
+ const t=(value??input.value).trim();if(!t||!engine||busy)return;
+ busy=true;input.value='';input.disabled=true;sendBtn.disabled=true;
+ history.push({role:'user',text:t});saveHistory();renderChat();
+ setStatus('J.A.R.V.I.S. STA ELABORANDO','Risposta generata sul dispositivo.');
+ try{
+  const recent=history.slice(-14).map(m=>({role:m.role,content:m.text}));
+  const result=await engine.chat.completions.create({
+   messages:[{role:'system',content:systemPrompt()},...recent],
+   temperature:.35,top_p:.9,max_tokens:320
+  });
+  const reply=result.choices?.[0]?.message?.content?.trim()||'Non sono riuscito a formulare una risposta.';
+  history.push({role:'assistant',text:reply});saveHistory();renderChat();
+  setStatus('J.A.R.V.I.S. PRONTO','Risposta generata localmente · '+MODELS[modelIndex].label);
+ }catch(e){
+  const msg=e?.message||String(e);
+  if(/disposed|device lost|device was lost|GPUDevice/i.test(msg)){
+   const recovered=await recoverAfterDisposed();
+   history.push({role:'assistant',text:recovered?'Il motore principale si è interrotto. Ho ripristinato automaticamente il modello leggero: invia di nuovo il messaggio.':'Il motore AI è stato interrotto dal browser. Il dispositivo potrebbe non riuscire a mantenere WebGPU attivo.'});
+  }else{
+   history.push({role:'assistant',text:'Si è verificato un errore: '+msg.slice(0,220)});
+   setStatus('ERRORE DI RISPOSTA',msg.slice(0,180));
+  }
+  saveHistory();renderChat();
+ }finally{
+  busy=false;
+  if(engine){input.disabled=false;sendBtn.disabled=false;}
+  input.focus();
+ }
+}
+startBtn.addEventListener('click',startBrain);
+$('stopBrain').addEventListener('click',()=>{
+ if(loading){stopRequested=true;setStatus('INTERRUZIONE RICHIESTA','Attendi la conclusione del caricamento.');}
+ else if(engine){setStatus('J.A.R.V.I.S. IN PAUSA','Il modello resta caricato finché la pagina rimane aperta.');}
+});
+sendBtn.addEventListener('click',()=>sendMessage());
+input.addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage();});
+document.querySelectorAll('[data-text]').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.text)));
+$('clearMemory').addEventListener('click',()=>{
+ if(confirm('Vuoi cancellare la cronologia delle conversazioni salvata su questo dispositivo?')){
+  history=[];localStorage.removeItem(HISTORY_KEY);renderChat();saveHistory();
+ }
+});
+$('saveFact').addEventListener('click',()=>{
+ const text=$('factText').value.trim();if(!text){$('factText').focus();return;}
+ facts.unshift({text,category:$('factCategory').value,createdAt:new Date().toISOString()});
+ saveFacts();$('factText').value='';renderFacts();
+});
+$('exportMemory').addEventListener('click',()=>{
+ const data=JSON.stringify({personalMemory:facts,conversationHistory:history,exportedAt:new Date().toISOString()},null,2);
+ const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='jarvis-backup-memoria.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('speakReply').addEventListener('click',()=>{
+ if(!lastReply||!window.speechSynthesis){setStatus('VOCE NON DISPONIBILE','La sintesi vocale non è supportata da questo browser.');return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastReply);u.lang='it-IT';u.rate=1;speechSynthesis.speak(u);
+});
+$('voiceInput').addEventListener('click',()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setStatus('MICROFONO NON SUPPORTATO','Il riconoscimento vocale non è disponibile in questo browser. Usa la tastiera.');return;}
+ const rec=new SR();rec.lang='it-IT';rec.interimResults=false;rec.maxAlternatives=1;
+ setStatus('ASCOLTO IN CORSO','Parla adesso…');
+ rec.onresult=e=>sendMessage(e.results[0][0].transcript);
+ rec.onerror=e=>setStatus('MICROFONO NON DISPONIBILE',e.error||'Errore microfono');
+ rec.start();
+});
+renderChat();saveHistory();renderFacts();
+</script>
+</body></html>
