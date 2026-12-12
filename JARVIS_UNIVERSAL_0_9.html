@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06111e">
+<title>J.A.R.V.I.S. — Universal 0.9</title>
+<style>
+:root{color-scheme:dark;--cyan:#69ddff;--blue:#168fc5;--panel:#071827;--line:#245875}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#123b62 0,#071321 48%,#030811 100%);color:#eaf7ff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:clamp(10px,3vw,24px);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+main{width:min(100%,850px);margin:0 auto;border:1px solid #2878a8;border-radius:clamp(16px,4vw,26px);padding:clamp(14px,3vw,26px);background:#071525ed;box-shadow:0 0 34px #087cb344}
+header{display:flex;align-items:center;gap:14px}
+.core{width:54px;height:54px;flex:0 0 54px;border:2px solid var(--cyan);border-radius:50%;box-shadow:0 0 12px #38cfff, inset 0 0 12px #38cfff;position:relative;animation:pulse 3s infinite}
+.core:before,.core:after{content:"";position:absolute;inset:8px;border:1px solid #38cfff;border-radius:50%}.core:after{inset:17px;background:#69ddff;box-shadow:0 0 14px #69ddff}
+@keyframes pulse{50%{box-shadow:0 0 24px #38cfff,inset 0 0 18px #38cfff}}
+h1{font-size:clamp(19px,4vw,27px);letter-spacing:2px;color:#8ce5ff;margin:0}
+.sub{margin:4px 0 0;color:#a9c5d9;font-size:13px}
+#status{padding:13px;border:1px solid #326080;border-radius:13px;background:#102941;margin:18px 0 12px;font-weight:650;font-size:14px}
+#progress{height:8px;background:#152b3e;border-radius:9px;overflow:hidden;margin:10px 0}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#168fc5,#69ddff);transition:width .2s}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small{color:#91a9c5;font-size:12px}
+#chat{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;min-height:150px;max-height:42dvh;overflow:auto;background:#06111e;border:1px solid #1d4564;border-radius:13px;padding:14px;margin:15px 0}
+textarea{display:block;width:100%;min-height:88px;max-height:30dvh;resize:vertical;border-radius:12px;border:1px solid #326080;background:#061426;color:white;padding:13px;font:16px -apple-system,BlinkMacSystemFont,sans-serif;margin:12px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid #2796c5;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#087eae,#075477);color:white;font-size:14px;font-weight:750;min-height:46px;cursor:pointer;touch-action:manipulation}
+button.secondary{background:#102941;border-color:#326080}
+button:disabled{opacity:.45}
+.note{font-size:12px;line-height:1.5;color:#a9c5d9;margin-top:16px}
+@media(max-width:520px){body{padding:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}main{padding:13px;border-radius:16px}.core{width:44px;height:44px;flex-basis:44px}.controls button{flex:1 1 42%}#chat{max-height:38dvh}}
+@media(min-width:700px){#chat{min-height:220px;max-height:48dvh}}
+</style>
+</head>
+<body><main>
+<header><div class="core" aria-hidden="true"></div><div><h1>J.A.R.V.I.S.</h1><p class="sub">UNIVERSAL CORE · VERSIONE 0.9</p></div></header>
+<p class="sub" style="margin-top:16px">Un'unica interfaccia che si adatta a iPad e iPhone.</p>
+<div id="status" role="status">Sistema in attesa. Premi “CARICA IL CERVELLO AI”.</div>
+<div id="progress"><div id="bar"></div></div>
+<div class="meta"><small id="modelInfo">Modello leggero: Qwen 2.5 0.5B · AI locale</small><small id="deviceInfo">Controllo dispositivo…</small></div>
+<div class="controls" style="margin-top:12px"><button id="load">CARICA IL CERVELLO AI</button></div>
+<div id="chat" aria-live="polite">JARVIS: Sistema pronto. Il primo caricamento richiede Internet e può richiedere tempo.</div>
+<textarea id="prompt" placeholder="Scrivi un messaggio a JARVIS…" disabled></textarea>
+<div class="controls"><button id="send" disabled>INVIA</button><button class="secondary" id="speak" disabled>🔊 ASCOLTA RISPOSTA</button><button class="secondary" id="stop">INTERROMPI VOCE</button><button class="secondary" id="clear">NUOVA CONVERSAZIONE</button></div>
+<p class="note">Nota: il modello gira sul dispositivo, non usa un'API a pagamento. Il primo download richiede Internet e può essere grande. Dopo ogni risposta, premi ASCOLTA RISPOSTA: su iPhone e iPad la riproduzione vocale automatica può essere bloccata dal browser. La cronologia viene salvata solo nel browser di questo dispositivo e non si sincronizza automaticamente tra iPad e iPhone. Safari/iOS può limitare memoria e WebGPU: su alcuni iPhone il modello potrebbe non caricarsi o funzionare lentamente. Questa versione usa un modello leggero per aumentare la compatibilità, senza poterla garantire su ogni dispositivo.</p>
+</main>
+<script type="module">
+const MODEL_ID="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+const statusEl=document.getElementById("status"),bar=document.getElementById("bar"),chat=document.getElementById("chat"),promptEl=document.getElementById("prompt"),loadBtn=document.getElementById("load"),sendBtn=document.getElementById("send");
+const deviceInfo=document.getElementById("deviceInfo");
+deviceInfo.textContent=/iPhone|iPod/.test(navigator.userAgent)?"Dispositivo: iPhone":/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?"Dispositivo: iPad":"Dispositivo: browser";
+let engine=null,busy=false;
+const STORAGE_KEY="jarvis_universal_08_chat";
+const systemPrompt=`Sei JARVIS, un assistente personale digitale. Il tuo nome è JARVIS. Rispondi sempre in italiano naturale, con tono cordiale, sveglio e concreto. Quando qualcuno dice "presentati", spiega in modo semplice che sei JARVIS, un assistente AI che può rispondere a domande, spiegare argomenti, aiutare a organizzare idee e conversare; chiarisci che non controlli automaticamente il dispositivo e non puoi compiere azioni esterne senza strumenti. Rispondi direttamente alla domanda: non usare frasi vaghe come "non sono sicuro di fornire ulteriori informazioni" se puoi dare una risposta normale. Per richieste semplici usa 2-5 frasi; per richieste complesse usa passaggi ed esempi. Se non sai qualcosa, dillo senza inventare. Non fingere di avere accesso a Internet, email, calendario, microfono o funzioni del dispositivo se non sono effettivamente disponibili.`;
+const history=[{role:"system",content:systemPrompt}];
+let lastAnswer="";
+function log(s){chat.textContent+="\n\n"+s;chat.scrollTop=chat.scrollHeight}
+function saveHistory(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(history.slice(1).slice(-30)))}catch(e){}}
+function restoreHistory(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");if(Array.isArray(saved)){for(const x of saved.slice(-30)){if(x&&["user","assistant"].includes(x.role)&&typeof x.content==="string")history.push(x)}if(history.length>1){chat.textContent="JARVIS: Conversazione precedente ripristinata su questo dispositivo.";for(const x of history.slice(1))log((x.role==="user"?"TU: ":"JARVIS: ")+x.content)}}}catch(e){}}
+restoreHistory();
+loadBtn.onclick=async()=>{
+ if(busy||engine)return;
+ if(!("gpu" in navigator)){statusEl.textContent="WebGPU non disponibile in questo browser. Prova Safari aggiornato.";return}
+ busy=true;loadBtn.disabled=true;statusEl.textContent="Preparazione della libreria AI…";
+ try{
+  const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");
+  statusEl.textContent="Download e inizializzazione del modello leggero…";
+  engine=await CreateMLCEngine(MODEL_ID,{initProgressCallback:(p)=>{
+   const pct=Math.max(0,Math.min(100,Math.round((p.progress||0)*100)));
+   bar.style.width=pct+"%";statusEl.textContent=p.text||("Caricamento: "+pct+"%");
+  }});
+  statusEl.textContent="CERVELLO AI PRONTO";document.getElementById("modelInfo").textContent="Qwen 2.5 0.5B · caricato in locale";
+  promptEl.disabled=false;sendBtn.disabled=false;loadBtn.textContent="AI CARICATA";log("JARVIS: Sono pronto. Come posso aiutarti?");
+ }catch(e){engine=null;statusEl.textContent="CARICAMENTO NON RIUSCITO";log("SISTEMA: "+(e?.message||String(e)));loadBtn.disabled=false}
+ finally{busy=false}
+};
+async function send(){
+ const value=promptEl.value.trim();if(!value||!engine||busy)return;
+ promptEl.value="";busy=true;sendBtn.disabled=true;history.push({role:"user",content:value});saveHistory();log("TU: "+value);statusEl.textContent="JARVIS sta elaborando…";
+ try{
+  const result=await engine.chat.completions.create({messages:history,temperature:.35,top_p:.9,max_tokens:300});
+  const answer=result.choices?.[0]?.message?.content?.trim()||"Non sono riuscito a generare una risposta.";
+  lastAnswer=answer;history.push({role:"assistant",content:answer});saveHistory();log("JARVIS: "+answer);
+  document.getElementById("speak").disabled=false;
+  statusEl.textContent="RISPOSTA PRONTA · Premi ASCOLTA RISPOSTA per ascoltarla";
+ }catch(e){history.pop();statusEl.textContent="ERRORE NELLA RISPOSTA";log("SISTEMA: "+(e?.message||String(e)))}
+ finally{busy=false;sendBtn.disabled=false;promptEl.focus()}
+}
+sendBtn.onclick=send;
+promptEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+document.getElementById("speak").onclick=()=>{
+ if(!("speechSynthesis" in window)){statusEl.textContent="La lettura vocale non è supportata da questo browser.";return}
+ const text=lastAnswer || [...history].reverse().find(x=>x.role==="assistant")?.content || "";
+ if(!text){statusEl.textContent="Prima chiedimi qualcosa.";return}
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="it-IT"; utterance.rate=0.92; utterance.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const italian=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("it"));
+ if(italian) utterance.voice=italian;
+ utterance.onstart=()=>statusEl.textContent="JARVIS STA PARLANDO…";
+ utterance.onend=()=>statusEl.textContent="JARVIS PRONTO";
+ utterance.onerror=()=>statusEl.textContent="Voce non disponibile: verifica che l'audio dell'iPad sia attivo.";
+ speechSynthesis.speak(utterance);
+};
+document.getElementById("stop").onclick=()=>{if("speechSynthesis" in window)speechSynthesis.cancel();statusEl.textContent="VOCE INTERROTTA"};
+document.getElementById("clear").onclick=()=>{history.splice(1);try{localStorage.removeItem(STORAGE_KEY)}catch(e){}chat.textContent="JARVIS: Nuova conversazione avviata."};
+</script></body></html>
